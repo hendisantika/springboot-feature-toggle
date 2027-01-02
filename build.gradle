@@ -18,7 +18,7 @@ dependencies {
     compile("org.springframework.boot:spring-boot-starter-web")
     compile("org.springframework.security:spring-security-core")
 
-    compile "org.togglz:togglz-spring-boot-starter:4.6.4"
+    compile "org.togglz:togglz-spring-boot-starter:4.6.5"
     compile "org.togglz:togglz-console:4.6.4"
     compile "org.togglz:togglz-spring-security:4.6.4"
 
