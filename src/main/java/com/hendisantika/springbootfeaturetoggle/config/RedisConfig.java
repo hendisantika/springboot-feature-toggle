@@ -6,6 +6,8 @@ import org.springframework.context.annotation.Configuration;
 import redis.clients.jedis.JedisPool;
 import redis.clients.jedis.JedisPoolConfig;
 
+import java.time.Duration;
+
 /**
  * Created by IntelliJ IDEA.
  * Project : springboot-feature-toggle
@@ -18,8 +20,11 @@ import redis.clients.jedis.JedisPoolConfig;
 @Configuration
 public class RedisConfig {
 
-    @Value("${redisHost}")
-    private String redisHost = "";
+    @Value("${redisHost:localhost}")
+    private String redisHost;
+
+    @Value("${redisPort:6379}")
+    private int redisPort;
 
 
     @Bean
@@ -31,8 +36,8 @@ public class RedisConfig {
         // Tests whether connections are dead during idle periods
         poolConfig.setTestWhileIdle(true);
 
-        poolConfig.setMaxWaitMillis(120000);
+        poolConfig.setMaxWait(Duration.ofMinutes(2));
 
-        return new JedisPool(poolConfig, redisHost);
+        return new JedisPool(poolConfig, redisHost, redisPort);
     }
 }
