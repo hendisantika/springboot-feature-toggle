@@ -1,5 +1,11 @@
 # Spring boot & Feature Toggles
 
+[![Java CI with Gradle](https://github.com/hendisantika/springboot-feature-toggle/actions/workflows/gradle.yml/badge.svg)](https://github.com/hendisantika/springboot-feature-toggle/actions/workflows/gradle.yml)
+![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-brightgreen?logo=springboot)
+![Gradle](https://img.shields.io/badge/Gradle-9.9.4-02303A?logo=gradle)
+![Dependabot](https://img.shields.io/badge/Dependabot-enabled-blue?logo=dependabot)
+
 Developing applications becomes harder as they grow. We know that. What we don’t know is what’s the best way to deal with it. Watching [Feature Branches and Toggles in a Post-GitHub World • Sam Newman](https://www.youtube.com/watch?v=lqRQYEHAtpk) inspired me to try and explore implementing feature toggles in a micro-services context. *This post has examples for Java with Spring Boot but should be useful for other stacks.*
 
 ## Considerations
@@ -44,4 +50,67 @@ Using a single service instance is a good entry level problem for trying out wor
 * **trigger**: has support
 * **suitability**: suitable for projects of all sizes
 
-    
+## Tech Stack
+
+| Component      | Version |
+|----------------|---------|
+| Java (JDK)     | 25      |
+| Spring Boot    | 4.2.1   |
+| Gradle Wrapper | 9.9.4   |
+| Togglz         | 4.6.5   |
+| Jedis (Redis)  | 8.1.0   |
+| JUnit          | 5 (Jupiter) |
+
+## Prerequisites
+
+* JDK 25 (the Gradle toolchain is pinned to Java 25)
+* Redis running on `localhost:6379` (needed at runtime to persist feature states)
+
+Start Redis quickly with Docker:
+
+```shell
+docker run -d --name redis -p 6379:6379 redis:latest
+```
+
+## Configuration
+
+`src/main/resources/application.properties`:
+
+```properties
+redisHost=localhost
+redisPort=6379
+togglzPrefix=testApp_togglz
+togglz.console.secured=false
+togglz.console.use-management-port=false
+```
+
+## Build, Test & Run
+
+```shell
+# build & run the tests
+./gradlew clean build
+
+# run the application
+./gradlew bootRun
+```
+
+## Endpoints
+
+| Endpoint                  | Description                                              |
+|---------------------------|----------------------------------------------------------|
+| `GET /debug/checkFeature`  | Shows whether `ENABLE_SECRET_FEATURE` is active          |
+| `GET /debug/toggleFeature` | Flips the state of `ENABLE_SECRET_FEATURE` (stored in Redis) |
+| `/togglz-console`          | Togglz web console to manage features at runtime         |
+
+```shell
+curl http://localhost:8080/debug/checkFeature
+curl http://localhost:8080/debug/toggleFeature
+```
+
+## CI/CD & Dependency Management
+
+* **GitHub Actions** (`.github/workflows/gradle.yml`) builds and tests the project on JDK 25 (Temurin) for every push and pull request to `master`, and submits the dependency graph for Dependabot alerts.
+* **Dependabot** (`.github/dependabot.yml`):
+  * Gradle dependencies are checked daily at 05:00 (Asia/Jakarta), grouped into `spring`, `togglz`, `redis` and `gradle-minor-patch`.
+  * GitHub Actions are checked weekly (Monday) and grouped into a single PR.
+  * PRs are labeled (`dependencies`, `java` / `github_actions`) and use conventional commit prefixes (`chore(deps)`, `ci(deps)`).
